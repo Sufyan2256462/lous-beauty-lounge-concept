@@ -142,3 +142,78 @@ const io = new IntersectionObserver(entries => {
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 reset();
+
+// ===== 3D scroll film + depth parallax (transform/opacity only) =====
+(function () {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const film = document.querySelector('#film');
+  const panels = [...document.querySelectorAll('.film-panel')];
+  const bar = document.querySelector('#filmBar');
+  const title = document.querySelector('#filmTitle');
+  const caption = document.querySelector('#filmCaption');
+  const heroMedia = document.querySelector('.hero-media');
+  const heroCopy = document.querySelector('.hero-copy');
+  const menuArches = [...document.querySelectorAll('.menu-media .arch')];
+  const SCENES = [
+    ['Lashes, <em>lifted.</em>', 'Bespoke extensions and Korean lash lifts, designed around your eyes.'],
+    ['Skin, <em>glowing.</em>', 'Korean glass-skin facials for that dewy, lit-from-within finish.'],
+    ['A lounge of <em>her own.</em>', 'From her nan\u2019s loft to Crown Courtyard — opened 28 November 2026.'],
+  ];
+  if (reduced || !film || !panels.length) return;
+  let target = window.scrollY, current = target, scene = -1, running = false;
+  const clamp01 = v => Math.min(1, Math.max(0, v));
+  function render() {
+    current += (target - current) * 0.09; // smooth inertia
+    if (Math.abs(target - current) < 0.05) current = target;
+    const vh = window.innerHeight;
+    // hero depth parallax (camera push-in as you leave)
+    const hp = clamp01(current / vh);
+    if (heroMedia) heroMedia.style.transform = `rotateY(${-7 * hp}deg) translateZ(${-60 * hp}px) translateY(${34 * hp}px)`;
+    if (heroCopy) heroCopy.style.transform = `translateY(${-26 * hp}px)`;
+    // pinned film scrub
+    const total = film.offsetHeight - vh;
+    const p = clamp01((current - film.offsetTop) / Math.max(1, total)); // inertia-smoothed scrub
+    const pos = p * (panels.length - 1); // 0..2 continuous
+    panels.forEach((panel, i) => {
+      const d = i - pos; // signed distance from centre stage
+      const ad = Math.abs(d);
+      const x = d * 42; // % sideways
+      const ry = -d * 42; // deg, turning like a video frame
+      const scale = 1 - Math.min(ad, 1.6) * 0.18;
+      const z = -ad * 190;
+      panel.style.transform = `translateX(${x}%) translateZ(${z}px) rotateY(${ry}deg) scale(${scale})`;
+      panel.style.opacity = String(Math.max(0.12, 1 - ad * 0.62));
+      panel.style.zIndex = String(10 - Math.round(ad * 3));
+    });
+    if (bar) bar.style.width = (p * 100).toFixed(1) + '%';
+    const idx = Math.round(pos);
+    if (idx !== scene && SCENES[idx]) {
+      scene = idx;
+      title.innerHTML = SCENES[idx][0];
+      caption.textContent = SCENES[idx][1];
+    }
+    // menu arch depth drift
+    menuArches.forEach((arch, i) => {
+      const r = arch.getBoundingClientRect();
+      const mp = clamp01((vh - r.top) / (vh + r.height));
+      arch.style.transform = `rotateY(${(i ? -1 : 1) * (1 - mp) * 9}deg) translateY(${(0.5 - mp) * 26}px)`;
+    });
+    if (current !== target) requestAnimationFrame(render); else running = false;
+  }
+  function kick() { target = window.scrollY; if (!running) { running = true; requestAnimationFrame(render); } }
+  window.addEventListener('scroll', kick, { passive: true });
+  window.addEventListener('resize', kick);
+  kick();
+  // 3D tilt on look cards (pointer devices only)
+  if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    document.querySelectorAll('.look-card').forEach(card => {
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        const rx = ((e.clientY - r.top) / r.height - 0.5) * -10;
+        const ry = ((e.clientX - r.left) / r.width - 0.5) * 12;
+        card.style.transform = `translateY(-6px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    });
+  }
+})();

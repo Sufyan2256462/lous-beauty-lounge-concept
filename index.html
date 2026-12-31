@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3d1">
 </head>
 <body>
 <div class="concept-bar">Independent concept demo — not affiliated with or endorsed by Lou's Beauty Lounge. Imagery is AI concept imagery, not the actual salon.</div>
@@ -54,6 +54,24 @@
       <span>Bespoke Lash Extensions • Korean Lash Lift • Brow Wax &amp; Tint • Korean Glass Skin • Late-Evening Appointments •&nbsp;</span>
     </div>
   </div></div>
+
+  <!-- 3D SCROLL FILM: pinned, scroll-scrubbed arch portals -->
+  <section class="film" id="film" aria-label="Scroll through Lou's treatments in 3D">
+    <div class="film-stage">
+      <div class="film-head">
+        <p class="eyebrow">Keep scrolling — it plays like a film</p>
+        <h2 id="filmTitle">Lashes, <em>lifted.</em></h2>
+        <p id="filmCaption">Bespoke extensions and Korean lash lifts, designed around your eyes.</p>
+      </div>
+      <div class="film-scene" id="filmScene">
+        <figure class="film-panel" data-panel="0"><img src="assets/lashes.jpg" alt="AI concept imagery: eyelash extension treatment"><figcaption>AI concept imagery</figcaption></figure>
+        <figure class="film-panel" data-panel="1"><img src="assets/facial.jpg" alt="AI concept imagery: Korean glass-skin facial"><figcaption>AI concept imagery</figcaption></figure>
+        <figure class="film-panel" data-panel="2"><img src="assets/salon.jpg" alt="AI concept imagery: calm cream and blush salon interior"><figcaption>AI concept imagery — not the actual salon</figcaption></figure>
+      </div>
+      <div class="film-progress" aria-hidden="true"><span id="filmBar"></span></div>
+      <p class="film-hint">Scroll ↓ · 3D concept demo</p>
+    </div>
+  </section>
 
   <!-- LOOK PICKER -->
   <section class="section looks">
@@ -200,6 +218,6 @@
   <p class="foot-small">Concept design demo · Stone, Staffordshire · @lous.beauty.loft</p>
 </footer>
 
-<script src="app.js"></script>
+<script src="app.js?v=3d1"></script>
 </body>
 </html>
